@@ -5,7 +5,7 @@ import type { PaymentVoucherItem } from "./payment-voucher";
 const rates = { ppnPercent: 11, pphJasaPercent: 2, pphFreelancePercent: 5 };
 
 describe("calculatePvTotals", () => {
-  it("PPN dihitung dari barang + jasa + freelance, TIDAK dari non_pajak", () => {
+  it("PPN dihitung dari barang + jasa saja, TIDAK dari freelance maupun non_pajak", () => {
     const items: PaymentVoucherItem[] = [
       { category: "barang", description: "Barang", qty: 1, unitPrice: 1_000_000 },
       { category: "jasa", description: "Jasa", qty: 1, unitPrice: 1_000_000 },
@@ -15,8 +15,8 @@ describe("calculatePvTotals", () => {
 
     const totals = calculatePvTotals(items, { ppnPercent: 11, pphJasaPercent: 0, pphFreelancePercent: 0 });
 
-    // Basis PPN = 3.000.000 (barang+jasa+freelance), non_pajak dikecualikan.
-    expect(totals.ppnAmount).toBe(330_000);
+    // Basis PPN = 2.000.000 (barang+jasa), freelance & non_pajak dikecualikan.
+    expect(totals.ppnAmount).toBe(220_000);
     expect(totals.subtotal).toBe(4_000_000);
   });
 

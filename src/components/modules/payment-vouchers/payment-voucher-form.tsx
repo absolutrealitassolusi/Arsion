@@ -74,7 +74,7 @@ function taxBases(items: { category: ItemCategory; qty: number | string; unitPri
   const sumOf = (pred: (c: ItemCategory) => boolean) =>
     items.filter((i) => pred(i.category)).reduce((s, i) => s + amount(i), 0);
   return {
-    ppn: sumOf((c) => c !== "non_pajak"),
+    ppn: sumOf((c) => c === "barang" || c === "jasa"),
     jasa: sumOf((c) => c === "jasa"),
     freelance: sumOf((c) => c === "freelance"),
   };

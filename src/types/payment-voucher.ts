@@ -55,12 +55,12 @@ export interface PaymentVoucherTotals {
 }
 
 /**
- * Subtotal dihitung dari semua item. PPN dihitung dari semua item KECUALI
- * kategori "non_pajak" (barang, jasa, maupun freelance semuanya bisa kena
- * PPN - tinggal isi 0% di PV yang memang tidak mau kena PPN). PPh 23 dari
- * kategori "jasa" saja, PPh 21 dari kategori "freelance" saja - keduanya
- * jalan independen dari PPN (satu item Jasa bisa kena PPN sekaligus
- * dipotong PPh 23, sesuai praktik faktur jasa profesional pada umumnya).
+ * Subtotal dihitung dari semua item. PPN dihitung dari kategori "barang" dan
+ * "jasa" saja - Freelance (orang pribadi) tidak kena PPN, cuma dipotong PPh 21,
+ * dan "non_pajak" tidak kena apa-apa. PPh 23 dari kategori "jasa" saja, PPh 21
+ * dari kategori "freelance" saja - PPh 23 jalan independen dari PPN (satu item
+ * Jasa bisa kena PPN sekaligus dipotong PPh 23, sesuai praktik faktur jasa
+ * profesional pada umumnya).
  */
 export function calculatePvTotals(
   items: PaymentVoucherItem[],
@@ -72,7 +72,7 @@ export function calculatePvTotals(
   const baseFor = (category: ItemCategory) =>
     items.filter((i) => i.category === category).reduce((sum, item) => sum + amountOf(item), 0);
 
-  const ppnBase = subtotal - baseFor("non_pajak");
+  const ppnBase = baseFor("barang") + baseFor("jasa");
   const ppnAmount = Math.round((ppnBase * (rates.ppnPercent || 0)) / 100);
   const pphJasaAmount = Math.round((baseFor("jasa") * (rates.pphJasaPercent || 0)) / 100);
   const pphFreelanceAmount = Math.round((baseFor("freelance") * (rates.pphFreelancePercent || 0)) / 100);
