@@ -45,6 +45,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useResolvedFileUrls, useResolvedFileUrl } from "@/hooks/use-resolved-file-urls";
 import { PERMISSIONS } from "@/config/permissions";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { printWhenImagesReady } from "@/lib/print-when-ready";
 import { PaymentVoucherPrint } from "@/components/modules/payment-vouchers/payment-voucher-print";
 import { FilePreviewThumbnails } from "@/components/modules/payment-vouchers/file-preview-thumbnails";
 import { MultiFileUpload } from "@/components/modules/payment-vouchers/multi-file-upload";
@@ -219,6 +220,7 @@ export function PaymentVoucherDetailTabs({ voucherId, initialTab, backToListPath
   const [activeTab, setActiveTab] = useState(initialTab ?? "info");
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [rejectNoteInput, setRejectNoteInput] = useState("");
+  const [preparingPrint, setPreparingPrint] = useState(false);
 
   const { data, isLoading } = usePaymentVoucher(voucherId);
   const submitVoucher = useSubmitPaymentVoucher(voucherId);
@@ -406,9 +408,20 @@ export function PaymentVoucherDetailTabs({ voucherId, initialTab, backToListPath
       />
 
       <div className="flex justify-end print:hidden">
-        <Button variant="outline" onClick={() => window.print()}>
+        <Button
+          variant="outline"
+          disabled={preparingPrint}
+          onClick={async () => {
+            setPreparingPrint(true);
+            try {
+              await printWhenImagesReady(document, '[data-pv-print="print"] img');
+            } finally {
+              setPreparingPrint(false);
+            }
+          }}
+        >
           <Printer className="h-4 w-4" />
-          Preview & Cetak
+          {preparingPrint ? "Menyiapkan lampiran..." : "Preview & Cetak"}
         </Button>
       </div>
 

@@ -112,8 +112,11 @@ export function PaymentVoucherPrint({
 
   return (
     <div
+      // data-pv-print: penanda buat printWhenImagesReady() - nunggu semua <img>
+      // di dalam sini (tanda tangan & lampiran) selesai dimuat sebelum print.
+      data-pv-print={mode}
       className={cn(
-        "border-r-2 border-black bg-white pr-2 text-black print:text-[11px]",
+        "bg-white text-black print:text-[11px]",
         mode === "print" ? "hidden print:block" : "block print:hidden"
       )}
       // Dijamin selalu putih apapun tema web-nya (dark/light) - style inline
@@ -121,6 +124,11 @@ export function PaymentVoucherPrint({
       // supaya gak kebergantung ke urutan/prioritas CSS sama sekali.
       style={{ backgroundColor: "#fff" }}
     >
+      {/*
+        Garis tebal kanan cuma buat lembar PV-nya - dulu dipasang di wrapper
+        luar, jadi ikut kecetak di semua halaman lampiran juga.
+      */}
+      <div className="border-r-2 border-black pr-2">
       {/* Kop surat */}
       <div className="flex items-start justify-between">
         <div className="max-w-[60%]">
@@ -205,22 +213,22 @@ export function PaymentVoucherPrint({
         </thead>
         <tbody>
           {voucher.items.map((item, index) => (
-            <tr key={index}>
+            <tr key={index} className="break-inside-avoid">
               <td className="border border-gray-400 px-2 py-1 text-center">{index + 1}</td>
-              <td className="border border-gray-400 px-2 py-1">{item.description}</td>
+              <td className="whitespace-pre-line border border-gray-400 px-2 py-1">{item.description}</td>
               <td className="border border-gray-400 px-2 py-1 text-right">
                 {formatNumber(item.qty * item.unitPrice)}
               </td>
             </tr>
           ))}
           {taxRows.map((row) => (
-            <tr key={row.label}>
+            <tr key={row.label} className="break-inside-avoid">
               <td className="border border-gray-400 px-2 py-1"></td>
               <td className="border border-gray-400 px-2 py-1 text-right">{row.label}</td>
               <td className="border border-gray-400 px-2 py-1 text-right">{row.value}</td>
             </tr>
           ))}
-          <tr>
+          <tr className="break-inside-avoid">
             <td className="border border-gray-400 border-t-2 px-2 py-1"></td>
             <td className="border border-gray-400 border-t-2 px-2 py-1"></td>
             <td className="border border-gray-400 border-t-2 px-2 py-1 text-right font-black">
@@ -231,13 +239,13 @@ export function PaymentVoucherPrint({
       </table>
 
       {/* Terbilang */}
-      <div className="mt-3 border border-gray-400 p-2 text-[10px]">
+      <div className="mt-3 break-inside-avoid border border-gray-400 p-2 text-[10px]">
         <span className="font-black italic">Terbilang : </span>
         <span className="font-black italic">{terbilangRupiah(voucher.totalAmount)}</span>
       </div>
 
       {/* Info Bank / metode pembayaran - isinya beda per arah, mengikuti field yang memang tersedia untuk masing-masing (PV In tidak punya data rekening penerima, cuma rekening kita sendiri). */}
-      <div className="mt-3 border border-gray-400 p-2 text-[10px]">
+      <div className="mt-3 break-inside-avoid border border-gray-400 p-2 text-[10px]">
         <span className="font-black italic">Info Bank : </span>
         {voucher.direction === "out" ? (
           <span>
@@ -252,8 +260,16 @@ export function PaymentVoucherPrint({
         )}
       </div>
 
+      {/* Notes - keterangan PV (sama seperti cetakan SiPV), cuma muncul kalau diisi. */}
+      {voucher.description?.trim() && (
+        <div className="mt-3 break-inside-avoid border border-gray-400 p-2 text-[10px]">
+          <span className="font-black italic">Notes : </span>
+          <span className="whitespace-pre-line italic">{voucher.description}</span>
+        </div>
+      )}
+
       {/* Tanda tangan */}
-      <div className="mt-6 grid grid-cols-3 border border-gray-400 text-[10px]">
+      <div className="mt-6 grid break-inside-avoid grid-cols-3 border border-gray-400 text-[10px]">
         {signatureBlocks.map((block, index) => (
           <div key={block.label} className={cn("p-3", index > 0 && "border-l border-gray-400")}>
             <p className="font-black">{block.label}</p>
@@ -268,6 +284,7 @@ export function PaymentVoucherPrint({
             </p>
           </div>
         ))}
+      </div>
       </div>
 
       {/*
